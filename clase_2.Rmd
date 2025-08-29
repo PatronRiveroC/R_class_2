@@ -1,0 +1,407 @@
+---
+title: "R para ecólogos (2)"
+author: "Patron-Rivero, C."
+date: "`r Sys.Date()`"
+output:
+  rmdformats::readthedown:
+    toc_depth: 3
+    highlight: tango
+---
+
+
+
+# Bases de datos
+
+Recapitulando la clase anterior, lo más importante son los *datos*
+
+# Cargar bases de datos
+
+Matrices preferiblemente en .csv 
+
+Para eso usamos la función `read.csv()`
+
+```{r warning = FALSE, message = FALSE}
+
+iris_df <- read.csv("E:/Clases/R/Clase_2/iris.csv")
+
+```
+
+# Exploración de datos
+
+Entendiendo nuestra base de datos con la función `head()`
+
+```{r warning = FALSE, message = FALSE, eval = FALSE}
+
+head(iris_df)
+
+```
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+knitr::kable(head(iris_df))
+
+```
+
+Cuál es la estructura de nuestros datos? `str()`
+Cuántas variables (columnas)
+
+```{r warning = FALSE, message = FALSE}
+
+str(iris_df)
+
+```
+
+Hacer un resumen de los datos `summary()`
+
+```{r warning = FALSE, message = FALSE}
+
+summary(iris_df)
+
+```
+
+Revisar una columna en específico
+
+```{r warning = FALSE, message = FALSE}
+
+iris_df[, 1]
+iris_df$Species
+
+```
+
+Revisar las dimenciones `dim()`
+
+```{r warning = FALSE, message = FALSE}
+
+dim(iris_df)
+
+```
+
+Nombre de las columnas `names()` o `colnames()`
+
+```{r warning = FALSE, message = FALSE}
+
+names(iris_df)
+colnames(iris_df)
+
+```
+
+# Manipulación de datos
+
+Cambiar nombres de columnas
+
+```{r warning = FALSE, message = FALSE}
+
+names(iris_df)[5] <- "Spp"
+
+```
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+knitr::kable(head(iris_df))
+
+```
+
+```{r warning = FALSE, message = FALSE}
+
+colnames(iris_df)[5] <- "Species"
+
+```
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+knitr::kable(head(iris_df))
+
+```
+
+Cambiar el orden de las columnas
+
+```{r warning = FALSE, message = FALSE}
+
+iris_df <- iris_df[, c(5, 1, 2, 3, 4)]
+
+```
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+knitr::kable(head(iris_df))
+
+```
+
+Seleccionar unas columnas en específico
+
+```{r warning = FALSE, message = FALSE}
+
+iris_2 <- iris_df[, c(1, 2, 3)]
+
+```
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+knitr::kable(head(iris_2))
+
+```
+
+# dplyr
+
+Seleccinar ciertas columnas `select()`
+
+```{r warning = FALSE, message = FALSE}
+
+library(dplyr)
+
+iris_2 <- select(iris_df, Species, Sepal.Length, Sepal.Width)
+
+```
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+knitr::kable(head(iris_2))
+
+```
+
+Filtrar la base `filter()`
+
+```{r warning = FALSE, message = FALSE}
+
+iris_3 <- filter(iris_df, Species == "versicolor", Sepal.Length > 6)
+
+```
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+knitr::kable(head(iris_3))
+
+```
+
+Ordenar la base `arrange()`
+
+```{r warning = FALSE, message = FALSE}
+
+head(arrange(iris_df, desc(Petal.Length)))
+
+```
+
+Crear columnas nuevas `mutate()`
+
+```{r warning = FALSE, message = FALSE}
+
+head(mutate(iris_df, Sepal.Area = Sepal.Length * Sepal.Width))
+
+```
+
+resumir datos `summarise()`
+
+```{r warning = FALSE, message = FALSE}
+
+summarise(iris_df, mean_sepal = mean(Sepal.Length))
+
+```
+
+Pero el principal uso de **dplyr** son las pipes `%>%`
+
+```{r warning = FALSE, message = FALSE}
+
+iris_df %>%
+  filter(Sepal.Length > 5) %>%
+  group_by(Species) %>%
+  summarise(media = mean(Sepal.Width))
+
+```
+
+# Ejercicios
+
+## 1. Filtrar solo setosa y mostrar solo Sepal.Length y Sepal.Width
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+iris_4 <- iris_df %>%
+    filter(Species == "setosa") %>%
+    select(Species, Sepal.Length, Sepal.Width)
+
+knitr::kable(head(iris_4))
+
+```
+
+```{r warning = FALSE, message = FALSE, eval = FALSE}
+
+iris_df %>%
+  filter(Species == "setosa") %>%
+  select(Species, Sepal.Length, Sepal.Width)
+
+```
+
+## 2. Ordenar todas las especies por Petal.Width de mayor a menor
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+iris_5 <- iris_df %>%
+    arrange(desc(Petal.Width))
+
+knitr::kable(head(iris_5))
+
+```
+
+```{r warning = FALSE, message = FALSE, eval = FALSE}
+
+iris_df %>%
+    arrange(desc(Petal.Width))
+
+```
+
+# tidyr
+
+Estructurar la forma de los dataframes `pivot_longer()` y `pivot_wider()`
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+knitr::kable(head(iris_df))
+
+```
+
+```{r warning = FALSE, message = FALSE, eval = FALSE}
+
+library(tidyr)
+
+iris_long <- iris_df %>%
+  pivot_longer(
+    cols = !Species,
+    names_to = "Trait",
+    values_to = "Value")
+
+```
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+library(tidyr)
+
+iris_long <- iris_df %>%
+  pivot_longer(
+    cols = !Species,
+    names_to = "Trait",
+    values_to = "Value")
+
+knitr::kable(head(iris_long))
+
+```
+
+# purrr
+
+Funciones en ciclo `map()` y `map_dfr()`
+
+```{r warning = FALSE, message = FALSE, eval = FALSE}
+
+library(purrr)
+
+iris_means <- iris_df %>%
+  group_by(Species) %>%
+  summarise(
+    map_dfr(across(where(is.numeric)), mean)
+  )
+
+```
+
+```{r warning = FALSE, message = FALSE, echo = FALSE}
+
+library(purrr)
+
+iris_means <- iris_df %>%
+  group_by(Species) %>%
+  summarise(
+    map_dfr(across(where(is.numeric)), mean)
+  )
+
+knitr::kable(iris_means)
+
+```
+
+# Graficar
+
+```{r warning = FALSE, message = FALSE}
+
+library(ggplot2)
+
+ggplot(iris_long, aes(x = Species, y = Value, fill = Trait)) +
+  geom_boxplot(position = position_dodge(width = 0.8)) +
+  labs(x = "Species", y = "Trait Value", title = "") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+
+# Integrando dplyr
+
+Visualizar una especie y todos los rasgos
+
+```{r warning = FALSE, message = FALSE}
+
+iris_long %>%
+  filter(Species == "setosa") %>%
+  ggplot(aes(x = Trait, y = Value, fill = Trait)) +
+  geom_boxplot(position = position_dodge(width = 0.8)) +
+  labs(x = "Trait", y = "Value", title = "") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+
+Visualizar un rasgo para todas las especies
+
+```{r warning = FALSE, message = FALSE}
+
+iris_long %>%
+  filter(Trait == "Sepal.Length") %>%
+  ggplot(aes(x = Species, y = Value, fill = Species)) +
+  geom_boxplot(position = position_dodge(width = 0.8)) +
+  labs(x = "Species", y = "Trait Value", title = "") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+
+# Tipos de gráficas
+
+## Densidad
+
+Visualizar un rasgo para todas las especies
+
+```{r warning = FALSE, message = FALSE}
+
+library(ggridges)
+library(viridis)
+
+iris_long %>%
+  filter(Trait == "Sepal.Length") %>%
+  ggplot(aes(x = Value, y = Species, fill = stat(x))) +
+  geom_density_ridges_gradient(scale = 3, size = 0.3, rel_min_height = 0.01) +
+  scale_fill_viridis_c(name = "Sepal Length", option = "C") +
+  labs(title = "") +
+  theme_bw()
+
+```
+
+## Puntos
+
+```{r warning = FALSE, message = FALSE}
+
+ggplot(iris_df, aes(x = Sepal.Length, y = Sepal.Width, color = Species)) +
+  geom_point(size = 3, alpha = 0.8) +
+  labs(x = "Sepal Length", y = "Sepal Width", title = "") +
+  theme_bw() +
+  scale_color_viridis_d(option = "C")
+
+```
+
+## Density 2D
+
+```{r warning = FALSE, message = FALSE}
+
+ggplot(iris_df, aes(x = Sepal.Length, y = Sepal.Width, color = Species)) +
+  geom_point(alpha = 0.5) +
+  geom_density_2d(size = 1) +
+  labs(x = "Sepal Length", y = "Sepal Width", title = "") +
+  theme_bw() +
+  scale_color_viridis_d(option = "C")
+
+```
+
+# Vamos a revisar las bases de datos y preguntas
